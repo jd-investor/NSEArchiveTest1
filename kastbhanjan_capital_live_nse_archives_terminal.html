@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KASTBHANJAN CAPITAL | Live NSE Archives Equity Terminal</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Tabular Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Swiss-Editorial Dual-Theme (Obsidian Dark & Warm Alabaster Light) -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            elevated: 'var(--bg-elevated)',
+            gold: {
+              200: 'var(--gold-200)',
+              300: 'var(--gold-300)',
+              400: 'var(--gold-400)',
+              500: 'var(--gold-500)',
+            },
+            ivory: 'var(--text-primary)',
+            emerald: {
+              400: 'var(--emerald-accent)',
+              500: 'var(--emerald-accent)',
+            },
+            crimson: {
+              400: 'var(--crimson-accent)',
+              500: 'var(--crimson-accent)',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       THEME TOKENS: DARK MODE (DEFAULT) & LIGHT MODE (EDITORIAL ALABASTER)
+    ====================================================================== */
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F3F1EC;
+      --border-hairline: rgba(15, 23, 42, 0.10);
+      --border-subtle: rgba(15, 23, 42, 0.06);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #111114;
+      --gold-200: #7A5B0B;
+      --gold-300: #8C680E;
+      --gold-400: #9A7412;
+      --gold-500: #B5891B;
+      --emerald-accent: #059669;
+      --crimson-accent: #DC2626;
+      --scroll-thumb: rgba(15, 23, 42, 0.20);
+    }
+
+    html.dark {
+      --bg-canvas: #09090B;
+      --bg-surface: #0F0F12;
+      --bg-elevated: #141418;
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #F8F9FA;
+      --gold-200: #F3E5AB;
+      --gold-300: #E6C973;
+      --gold-400: #D4AF37;
+      --gold-500: #B59124;
+      --emerald-accent: #34D399;
+      --crimson-accent: #FB7185;
+      --scroll-thumb: rgba(255, 255, 255, 0.16);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      font-feature-settings: "tnum" on, "lnum" on;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Remap white-alpha hairlines seamlessly in Light Mode */
+    html:not(.dark) .border-white\/\[0\.08\],
+    html:not(.dark) .divide-white\/\[0\.08\] > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--border-hairline) !important;
+    }
+    html:not(.dark) .border-white\/\[0\.06\],
+    html:not(.dark) .border-white\/\[0\.05\],
+    html:not(.dark) .divide-white\/\[0\.06\] > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--border-subtle) !important;
+    }
+    html:not(.dark) .border-white\/\[0\.12\],
+    html:not(.dark) .border-white\/\[0\.14\],
+    html:not(.dark) .border-white\/\[0\.16\] {
+      border-color: var(--border-strong) !important;
+    }
+    html:not(.dark) .bg-white\/\[0\.1\] {
+      background-color: rgba(15, 23, 42, 0.10) !important;
+    }
+
+    /* Continuous Ticker Marquee */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 48s linear infinite;
+    }
+
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Minimalist Thin Scrollbar */
+    .minimal-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .minimal-scroll::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    .minimal-scroll::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+    }
+    .minimal-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--gold-400);
+    }
+
+    /* Drag & Drop Overlay Highlight */
+    body.drag-active::after {
+      content: "Drop NSE Archive CSV Files Here (Bhavcopy / Indices / 52W High-Low)";
+      position: fixed;
+      inset: 16px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 9, 11, 0.88);
+      border: 2px dashed var(--gold-400);
+      color: #F3E5AB;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       3 MINIMALIST LAYOUT MODES: EDITORIAL | SIDEBAR | BENTO
+    ====================================================================== */
+    body[data-layout="editorial"] .editorial-container {
+      max-width: 74rem;
+    }
+
+    @media (min-width: 1024px) {
+      body[data-layout="sidebar"] #appShell {
+        display: flex;
+        align-items: stretch;
+        min-height: calc(100vh - 96px);
+      }
+      body[data-layout="sidebar"] #sidebarRail {
+        display: flex;
+        width: 248px;
+        flex-shrink: 0;
+      }
+      body[data-layout="sidebar"] #mainWorkspace {
+        flex: 1;
+        min-width: 0;
+      }
+      body[data-layout="sidebar"] .desktop-top-nav {
+        display: none !important;
+      }
+      body[data-layout="sidebar"] .editorial-container {
+        max-width: 100%;
+        padding-left: 2rem;
+        padding-right: 2rem;
+      }
+    }
+
+    body[data-layout="bento"] section {
+      padding-top: 2rem !important;
+      padding-bottom: 2rem !important;
+      border-bottom: none !important;
+    }
+    body[data-layout="bento"] .editorial-container {
+      max-width: 86rem;
+    }
+    body[data-layout="bento"] .bento-card {
+      border-radius: 0.5rem !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    @media (min-width: 1280px) {
+      body[data-layout="bento"] .bento-security-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1.25rem;
+        align-items: start;
+      }
+      body[data-layout="bento"] .bento-security-grid > .bento-col-7 {
+        grid-column: span 7 / span 7;
+      }
+      body[data-layout="bento"] .bento-security-grid > .bento-col-5 {
+        grid-column: span 5 / span 5;
+      }
+    }
+  </style>
+</head>
+<body data-layout="editorial" class="antialiased selection:bg-gold-400 selection:text-canvas">
+
+  <!-- =====================================================================
+       1. TOP NSE ARCHIVE TICKER MARQUEE (POPULATED FROM REAL NSE CSV DATA)
+  ====================================================================== -->
+  <div class="bg-canvas border-b border-white/[0.08] text-xs py-2 overflow-hidden relative z-50">
+    <div class="flex items-center">
+      <div class="bg-canvas px-3.5 sm:px-5 py-0.5 border-r border-white/[0.08] flex items-center gap-2 shrink-0 z-10">
+        <span id="tickerPulseDot" class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+        <span id="tickerDateBadge" class="font-mono uppercase tracking-[0.16em] text-[10px] text-gold-400 font-semibold">NSE EOD Feed</span>
+      </div>
+      <div class="overflow-hidden flex-1">
+        <div id="liveTickerTrack" class="ticker-track font-mono text-[11px] tracking-tight">
+          <div class="px-5 text-ivory/50">Awaiting NSE EOD CSV feed...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MINIMALIST STICKY HEADER (NO "BOOK PRIVATE DESK" BUTTON)
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+
+        <!-- Brand Crest -->
+        <a href="#" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-sm border border-gold-400/50 bg-surface flex items-center justify-center group-hover:border-gold-400 transition-colors">
+            <svg class="w-5 h-5 text-gold-400" viewBox="0 0 36 36" fill="none">
+              <polygon points="18,2 30,8 34,20 27,31 9,31 2,20 6,8" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.95" />
+              <polygon points="18,5.5 27.5,10.5 30.5,19.5 25,28 11,28 5.5,19.5 8.5,10.5" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.4" />
+              <path d="M13 10V26M13 18L22.5 10M16.5 15.2L23.5 26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="18" cy="7.5" r="1.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif text-base sm:text-lg tracking-[0.2em] font-semibold text-ivory block leading-none">
+              KASTBHANJAN CAPITAL
+            </span>
+            <span class="font-mono text-[9px] tracking-[0.22em] text-ivory/50 uppercase block mt-1">
+              NSE Archives Equity Research
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Anchor Navigation -->
+        <nav class="desktop-top-nav hidden xl:flex items-center gap-6 text-[11px] font-mono tracking-[0.12em] uppercase text-ivory/65">
+          <a href="#nse-indices" class="hover:text-gold-400 transition-colors">NSE Indices</a>
+          <a href="#security-terminal" class="hover:text-gold-400 transition-colors">Security Deep-Dive</a>
+          <a href="#bhavcopy-screener" class="hover:text-gold-400 transition-colors">Bhavcopy Screener</a>
+        </nav>
+
+        <!-- Right Controls: Layout Switcher + Light/Dark Toggle + Mobile Menu -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div id="layoutSwitcher" role="group" aria-label="Switch page layout" class="hidden md:flex items-center border border-white/[0.12] bg-surface rounded-sm p-0.5 font-mono text-[10px] uppercase tracking-wider">
+            <button type="button" data-layout-btn="editorial" class="layout-pill active px-2.5 py-1.5 rounded-sm bg-gold-400 text-canvas font-semibold transition-colors">Editorial</button>
+            <button type="button" data-layout-btn="sidebar" class="layout-pill px-2.5 py-1.5 rounded-sm text-ivory/60 hover:text-ivory transition-colors">Sidebar</button>
+            <button type="button" data-layout-btn="bento" class="layout-pill px-2.5 py-1.5 rounded-sm text-ivory/60 hover:text-ivory transition-colors">Bento</button>
+          </div>
+
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="p-2 rounded-sm border border-white/[0.12] bg-surface text-ivory/80 hover:text-gold-400 hover:border-gold-400/60 transition-colors flex items-center gap-1.5">
+            <svg id="iconSun" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <span id="themeToggleLabel" class="hidden sm:inline font-mono text-[10px] uppercase tracking-wider">Light</span>
+          </button>
+
+          <button id="mobileMenuBtn" aria-label="Toggle Navigation" class="xl:hidden p-2 rounded-sm border border-white/[0.12] text-ivory/80 hover:text-gold-400 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileMenu" class="hidden xl:hidden bg-canvas border-b border-white/[0.08] px-6 py-4 space-y-3">
+      <div class="md:hidden pb-3 border-b border-white/[0.08]">
+        <span class="font-mono text-[10px] uppercase tracking-widest text-ivory/45 block mb-2">Layout Mode</span>
+        <div class="grid grid-cols-3 gap-1.5 font-mono text-[10px] uppercase">
+          <button type="button" data-layout-btn="editorial" class="layout-pill active py-1.5 rounded-sm bg-gold-400 text-canvas font-semibold">Editorial</button>
+          <button type="button" data-layout-btn="sidebar" class="layout-pill py-1.5 rounded-sm border border-white/[0.12] text-ivory/65">Sidebar</button>
+          <button type="button" data-layout-btn="bento" class="layout-pill py-1.5 rounded-sm border border-white/[0.12] text-ivory/65">Bento</button>
+        </div>
+      </div>
+      <a href="#nse-indices" class="mobile-nav-link block font-mono text-xs uppercase tracking-[0.16em] text-ivory/75 hover:text-gold-400 py-1.5 border-b border-white/[0.05]">NSE Indices</a>
+      <a href="#security-terminal" class="mobile-nav-link block font-mono text-xs uppercase tracking-[0.16em] text-ivory/75 hover:text-gold-400 py-1.5 border-b border-white/[0.05]">Security Deep-Dive</a>
+      <a href="#bhavcopy-screener" class="mobile-nav-link block font-mono text-xs uppercase tracking-[0.16em] text-ivory/75 hover:text-gold-400 py-1.5">Bhavcopy Screener</a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       APP SHELL (EDITORIAL / SIDEBAR / BENTO)
+  ====================================================================== -->
+  <div id="appShell">
+
+    <!-- STICKY LEFT SIDEBAR RAIL (VISIBLE IN "SIDEBAR" LAYOUT) -->
+    <aside id="sidebarRail" class="hidden flex-col justify-between bg-surface border-r border-white/[0.08] sticky top-16 h-[calc(100vh-4rem)] p-5 overflow-y-auto minimal-scroll">
+      <div class="space-y-6">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-gold-400 block mb-3">NSE Archive Feed</span>
+          <nav class="space-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
+            <a href="#nse-indices" data-spy="nse-indices" class="spy-link block px-3 py-2 rounded-sm border-l-2 border-transparent text-ivory/65 hover:text-ivory hover:bg-canvas transition-colors">01. NSE Indices</a>
+            <a href="#security-terminal" data-spy="security-terminal" class="spy-link block px-3 py-2 rounded-sm border-l-2 border-transparent text-ivory/65 hover:text-ivory hover:bg-canvas transition-colors">02. Security Deep-Dive</a>
+            <a href="#bhavcopy-screener" data-spy="bhavcopy-screener" class="spy-link block px-3 py-2 rounded-sm border-l-2 border-transparent text-ivory/65 hover:text-ivory hover:bg-canvas transition-colors">03. Bhavcopy Screener</a>
+          </nav>
+        </div>
+
+        <!-- Live Active Security Mini-Card -->
+        <div class="border border-white/[0.08] bg-canvas rounded-sm p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-gold-400">Active Security</span>
+            <span id="sidebarSeries" class="font-mono text-[10px] text-ivory/50">EQ</span>
+          </div>
+          <div>
+            <span id="sidebarSymbol" class="font-serif text-xl font-semibold text-ivory block">—</span>
+            <div class="flex items-baseline justify-between mt-1 font-mono">
+              <span id="sidebarClose" class="text-base font-semibold text-ivory">—</span>
+              <span id="sidebarPct" class="text-[11px] text-ivory/60">—</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-white/[0.08] flex justify-between font-mono text-[10px] text-ivory/60">
+            <span>VWAP: <strong id="sidebarVwap" class="text-ivory">—</strong></span>
+            <span>Deliv: <strong id="sidebarDeliv" class="text-gold-400">—</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-white/[0.08] font-mono text-[10px] text-ivory/45 space-y-1">
+        <p class="text-gold-400">Source: archives.nseindia.com</p>
+        <p id="sidebarFeedDate">Awaiting sync...</p>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main id="mainWorkspace">
+
+      <!-- =====================================================================
+           3. LIVE NSE ARCHIVES CONNECTION & CONTROL STRIP
+      ====================================================================== -->
+      <section class="border-b border-white/[0.08] py-10 sm:py-12">
+        <div class="editorial-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+          <!-- Editorial Header + Live Sync Controls -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center gap-2 border-l-2 border-gold-400 pl-3">
+                <span id="connectionModeLabel" class="font-mono text-[10px] uppercase tracking-[0.22em] text-gold-400">
+                  Direct Feed • archives.nseindia.com
+                </span>
+              </div>
+              <h1 class="font-serif text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-tight text-ivory">
+                NSE Archives <span class="text-gold-400 italic font-normal">Equity &amp; Index Terminal.</span>
+              </h1>
+              <p class="text-sm text-ivory/65 max-w-2xl leading-relaxed">
+                Fetches official End-of-Day Bhavcopy (<code class="font-mono text-xs text-gold-400">sec_bhavdata_full</code>), Index Close (<code class="font-mono text-xs text-gold-400">ind_close_all</code>), and 52-Week High/Low (<code class="font-mono text-xs text-gold-400">CM_52_wk_High_low</code>) reports directly from NSE Archives.
+              </p>
+            </div>
+
+            <!-- Date Picker, Sync & Local CSV Upload Fallback -->
+            <div class="bento-card border border-white/[0.08] bg-surface rounded-sm p-4 flex flex-wrap items-center gap-3 shrink-0">
+              <div>
+                <label for="nseDateInput" class="block font-mono text-[9px] uppercase tracking-widest text-ivory/50 mb-1">Trading Date (EOD)</label>
+                <input id="nseDateInput" type="date" class="px-2.5 py-1.5 rounded-sm bg-canvas border border-white/[0.12] font-mono text-xs text-ivory focus:outline-none focus:border-gold-400" />
+              </div>
+
+              <div class="flex items-end gap-2 pt-3 sm:pt-4">
+                <button id="syncNseBtn" type="button" class="px-4 py-2 rounded-sm bg-gold-400 text-canvas font-mono text-[11px] font-semibold uppercase tracking-wider hover:bg-gold-300 transition-colors">
+                  Fetch NSE Data
+                </button>
+                <label for="csvFileInput" title="Upload or drag-and-drop official CSVs downloaded from archives.nseindia.com" class="cursor-pointer px-3 py-2 rounded-sm border border-white/[0.14] bg-canvas hover:border-gold-400 text-ivory/80 font-mono text-[11px] uppercase tracking-wider transition-colors">
+                  Load CSV
+                </label>
+                <input id="csvFileInput" type="file" accept=".csv" multiple class="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Banner & Direct Archive Links -->
+          <div id="syncStatusBar" class="border border-white/[0.08] bg-surface rounded-sm px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 font-mono text-[11px]">
+            <div class="flex items-center gap-2.5">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+              <span id="syncStatusText" class="text-ivory/80">Checking local NSE proxy connection...</span>
+            </div>
+            <div id="archiveDirectLinks" class="flex flex-wrap items-center gap-3 text-[10px]">
+              <!-- Populated with exact clickable archives.nseindia.com CSV links -->
+            </div>
+          </div>
+
+          <!-- Market Breadth Summary Strip (100% Computed from Real Bhavcopy Rows) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 border border-white/[0.08] bg-surface divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] rounded-sm font-mono">
+            <div class="p-4">
+              <span class="text-[10px] uppercase tracking-wider text-ivory/45 block">EQ Securities Traded</span>
+              <span id="statTotalStocks" class="text-xl font-semibold text-ivory mt-1 block">—</span>
+            </div>
+            <div class="p-4">
+              <span class="text-[10px] uppercase tracking-wider text-ivory/45 block">Advances / Declines</span>
+              <span id="statAdvDec" class="text-xl font-semibold text-ivory mt-1 block">—</span>
+            </div>
+            <div class="p-4">
+              <span class="text-[10px] uppercase tracking-wider text-ivory/45 block">Total EQ Turnover</span>
+              <span id="statTotalTurnover" class="text-xl font-semibold text-gold-400 mt-1 block">—</span>
+            </div>
+            <div class="p-4">
+              <span class="text-[10px] uppercase tracking-wider text-ivory/45 block">Market Avg Delivery %</span>
+              <span id="statAvgDeliv" class="text-xl font-semibold text-emerald-400 mt-1 block">—</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           4. SECTION 01: NSE BENCHMARK & SECTORAL INDICES (ind_close_all)
+      ====================================================================== -->
+      <section id="nse-indices" class="py-14 sm:py-16 border-b border-white/[0.08]">
+        <div class="editorial-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-gold-400 block mb-1.5">
+                01 // ind_close_all_{DDMMYYYY}.csv
+              </span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ivory">
+                NSE Benchmark &amp; Sectoral Indices
+              </h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="indexSearchInput" type="text" placeholder="Filter index (e.g. Nifty Bank)..." class="px-3 py-1.5 rounded-sm bg-surface border border-white/[0.12] font-mono text-xs text-ivory placeholder-ivory/40 focus:outline-none focus:border-gold-400 w-56" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Real Indices Table -->
+            <div class="lg:col-span-8 bento-card border border-white/[0.08] bg-surface rounded-sm overflow-hidden">
+              <div class="overflow-x-auto max-h-[380px] overflow-y-auto minimal-scroll">
+                <table class="w-full text-left border-collapse font-mono text-xs">
+                  <thead class="sticky top-0 bg-elevated border-b border-white/[0.08] text-[10px] uppercase text-ivory/55">
+                    <tr>
+                      <th class="py-3 px-4">Index Name</th>
+                      <th class="py-3 px-3 text-right">Close</th>
+                      <th class="py-3 px-3 text-right">Chg %</th>
+                      <th class="py-3 px-3 text-right">P/E</th>
+                      <th class="py-3 px-3 text-right">P/B</th>
+                      <th class="py-3 px-4 text-right">Div Yield</th>
+                    </tr>
+                  </thead>
+                  <tbody id="indicesTableBody" class="divide-y divide-white/[0.06]">
+                    <tr><td colspan="6" class="py-8 text-center text-ivory/50">Awaiting NSE index report...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Real Index Daily Return Bar Chart (HTML5 Canvas) -->
+            <div class="lg:col-span-4 bento-card border border-white/[0.08] bg-surface rounded-sm p-5">
+              <div class="pb-3 border-b border-white/[0.08] flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-gold-400">Daily Performance</span>
+                  <h3 class="font-serif text-xl font-semibold text-ivory">Key Indices (% Chg)</h3>
+                </div>
+                <span class="font-mono text-[10px] text-ivory/45">EOD</span>
+              </div>
+              <div class="mt-4 h-[290px] w-full relative">
+                <canvas id="indicesChartCanvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           5. SECTION 02: SECURITY DEEP-DIVE TERMINAL (sec_bhavdata_full + 52W)
+      ====================================================================== -->
+      <section id="security-terminal" class="py-14 sm:py-16 border-b border-white/[0.08]">
+        <div class="editorial-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <!-- Header & Live Symbol Search -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-5">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-gold-400 block mb-1.5">
+                02 // sec_bhavdata_full + CM_52_wk_High_low
+              </span>
+              <div class="flex flex-wrap items-baseline gap-3">
+                <h2 id="secSymbolTitle" class="font-serif text-3xl sm:text-5xl font-semibold text-ivory">CAMS</h2>
+                <span id="secSeriesBadge" class="font-mono text-[10px] px-2 py-0.5 rounded-sm border border-gold-400/40 text-gold-400 uppercase">NSE: EQ</span>
+                <span id="secSessionDate" class="font-mono text-xs text-ivory/50">—</span>
+              </div>
+            </div>
+
+            <!-- Symbol Quick-Select & Search -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <input id="symbolJumpInput" type="text" list="nseSymbolDatalist" placeholder="Type any NSE symbol (e.g. RELIANCE)..." class="px-3.5 py-2 rounded-sm bg-surface border border-white/[0.14] font-mono text-xs text-ivory placeholder-ivory/40 focus:outline-none focus:border-gold-400 w-64 uppercase" />
+                <datalist id="nseSymbolDatalist"></datalist>
+              </div>
+              <button id="symbolJumpBtn" type="button" class="px-4 py-2 rounded-sm bg-gold-400 text-canvas font-mono text-xs font-semibold uppercase tracking-wider hover:bg-gold-300 transition-colors">
+                Inspect
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Watchlist Pills -->
+          <div id="quickWatchlist" class="flex flex-wrap gap-1.5 mb-6">
+            <button data-sym="CAMS" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-gold-400 bg-gold-400/15 text-gold-400">CAMS</button>
+            <button data-sym="RELIANCE" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">RELIANCE</button>
+            <button data-sym="HDFCBANK" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">HDFCBANK</button>
+            <button data-sym="TCS" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">TCS</button>
+            <button data-sym="INFY" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">INFY</button>
+            <button data-sym="IGIL" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">IGIL</button>
+            <button data-sym="SAGILITY" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">SAGILITY</button>
+            <button data-sym="BIRET" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">BIRET</button>
+            <button data-sym="CUBEINVIT" class="watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory">CUBEINVIT</button>
+          </div>
+
+          <div class="bento-security-grid space-y-6 xl:space-y-0">
+
+            <!-- Left 7 Cols: Real Bhavcopy Price & Delivery Metrics + 52-Week Range -->
+            <div class="bento-col-7 bento-card border border-white/[0.08] bg-surface rounded-sm p-6 space-y-6">
+              <!-- Headline Close & Change -->
+              <div class="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b border-white/[0.08]">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-ivory/45 block">Official Close Price</span>
+                  <div class="flex items-baseline gap-3 mt-1 font-mono">
+                    <span id="secClosePrice" class="text-3xl sm:text-4xl font-semibold text-ivory">—</span>
+                    <span id="secChangeBadge" class="text-sm font-semibold text-ivory/60">—</span>
+                  </div>
+                </div>
+                <div class="text-right font-mono">
+                  <span class="text-[10px] uppercase tracking-widest text-gold-400 block">Session VWAP (AVG_PRICE)</span>
+                  <span id="secAvgPrice" class="text-xl font-semibold text-gold-400 mt-1 block">—</span>
+                </div>
+              </div>
+
+              <!-- 10 Authentic NSE Bhavcopy Fields -->
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono">
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Prev Close</span>
+                  <span id="secPrevClose" class="text-sm font-semibold text-ivory mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Open</span>
+                  <span id="secOpen" class="text-sm font-semibold text-ivory mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">High</span>
+                  <span id="secHigh" class="text-sm font-semibold text-emerald-400 mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Low</span>
+                  <span id="secLow" class="text-sm font-semibold text-crimson-400 mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Last Traded</span>
+                  <span id="secLast" class="text-sm font-semibold text-ivory mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Volume (Shares)</span>
+                  <span id="secVolume" class="text-sm font-semibold text-ivory mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Turnover (₹ Cr)</span>
+                  <span id="secTurnover" class="text-sm font-semibold text-gold-400 mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">No. of Trades</span>
+                  <span id="secTrades" class="text-sm font-semibold text-ivory mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-white/[0.06] rounded-sm p-3">
+                  <span class="text-[10px] text-ivory/45 block font-sans">Deliverable Qty</span>
+                  <span id="secDelivQty" class="text-sm font-semibold text-ivory mt-1 block">—</span>
+                </div>
+                <div class="bg-canvas border border-gold-400/35 rounded-sm p-3">
+                  <span class="text-[10px] text-gold-400 block font-sans">Delivery %</span>
+                  <span id="secDelivPer" class="text-sm font-semibold text-gold-400 mt-1 block">—</span>
+                </div>
+              </div>
+
+              <!-- Real 52-Week High / Low Band (Populated from CM_52_wk_High_low CSV) -->
+              <div id="sec52wContainer" class="bg-canvas border border-white/[0.08] rounded-sm p-4">
+                <div class="flex items-center justify-between text-xs font-mono mb-2.5">
+                  <div>
+                    <span class="text-ivory/45 block text-[10px] uppercase">52-Week Low</span>
+                    <span id="sec52wLow" class="text-ivory font-semibold">—</span>
+                  </div>
+                  <div class="text-center">
+                    <span id="sec52wPosLabel" class="text-gold-400 block text-[10px] uppercase">52-Week Band Position</span>
+                    <span id="sec52wCloseRef" class="text-ivory font-semibold">—</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-ivory/45 block text-[10px] uppercase">52-Week High</span>
+                    <span id="sec52wHigh" class="text-gold-400 font-semibold">—</span>
+                  </div>
+                </div>
+                <div class="relative w-full h-2 bg-elevated rounded-sm border border-white/[0.08]">
+                  <div id="sec52wFill" class="h-full bg-gold-400 transition-all duration-300" style="width: 0%"></div>
+                  <div id="sec52wPin" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-sm bg-gold-400 border-2 border-canvas transition-all duration-300" style="left: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Real Session OHLC + VWAP Candle & Delivery Breakdown Canvas -->
+            <div class="bento-col-5 bento-card border border-white/[0.08] bg-surface rounded-sm p-6 space-y-5">
+              <div class="pb-3 border-b border-white/[0.08]">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-gold-400">Session Structure (EOD)</span>
+                <h3 class="font-serif text-2xl font-semibold text-ivory mt-0.5">OHLC Range, VWAP &amp; Delivery</h3>
+              </div>
+
+              <!-- Real Session OHLC Candlestick + VWAP Canvas -->
+              <div class="h-[190px] w-full bg-canvas border border-white/[0.08] rounded-sm p-3 relative">
+                <canvas id="sessionCandleCanvas" class="w-full h-full block"></canvas>
+              </div>
+
+              <!-- Real Delivery vs Intraday Volume Split -->
+              <div class="bg-canvas border border-white/[0.08] rounded-sm p-4 space-y-3 font-mono text-xs">
+                <div class="flex justify-between items-center">
+                  <span class="text-ivory/60 uppercase text-[10px]">Delivery vs. Non-Delivery Split</span>
+                  <span id="delivSplitRatio" class="text-gold-400 font-semibold">—</span>
+                </div>
+                <div class="w-full h-2.5 bg-elevated flex overflow-hidden rounded-sm">
+                  <div id="delivBarFill" class="h-full bg-gold-400 transition-all duration-300" style="width: 0%"></div>
+                  <div id="intradayBarFill" class="h-full bg-ivory/25 transition-all duration-300" style="width: 100%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-ivory/55">
+                  <span>Deliverable: <strong id="delivShareCount" class="text-ivory">—</strong></span>
+                  <span>Intraday / Speculative: <strong id="intradayShareCount" class="text-ivory">—</strong></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           6. SECTION 03: LIVE NSE BHAVCOPY QUANTITATIVE SCREENER
+      ====================================================================== -->
+      <section id="bhavcopy-screener" class="py-14 sm:py-16 border-b border-white/[0.08]">
+        <div class="editorial-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 gap-5">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-gold-400 block mb-1.5">
+                03 // Real-Time Filter on Fetched Bhavcopy Universe
+              </span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ivory">
+                NSE Bhavcopy Screener
+              </h2>
+            </div>
+
+            <div class="relative w-full lg:w-72">
+              <input id="screenerSearchInput" type="text" placeholder="Filter by symbol (e.g. CAMS, TATA)..." class="w-full pl-9 pr-8 py-2 rounded-sm bg-surface border border-white/[0.12] font-mono text-xs text-ivory placeholder-ivory/40 focus:outline-none focus:border-gold-400 uppercase" />
+              <svg class="w-3.5 h-3.5 text-gold-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+              </svg>
+              <button id="clearScreenerBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-ivory/50 hover:text-gold-400">✕</button>
+            </div>
+          </div>
+
+          <!-- Real Quantitative Factor Filter Tabs -->
+          <div id="screenerPresetTabs" class="flex flex-wrap gap-1.5 mb-5">
+            <button data-preset="turnover" class="preset-btn active px-3 py-1.5 rounded-sm font-mono text-[11px] font-semibold bg-gold-400 text-canvas transition-colors">
+              Top Turnover (Institutional)
+            </button>
+            <button data-preset="gainers" class="preset-btn px-3 py-1.5 rounded-sm font-mono text-[11px] bg-surface text-ivory/70 hover:text-ivory border border-white/[0.08] transition-colors">
+              Top Gainers (%)
+            </button>
+            <button data-preset="losers" class="preset-btn px-3 py-1.5 rounded-sm font-mono text-[11px] bg-surface text-ivory/70 hover:text-ivory border border-white/[0.08] transition-colors">
+              Top Losers (%)
+            </button>
+            <button data-preset="high-delivery" class="preset-btn px-3 py-1.5 rounded-sm font-mono text-[11px] bg-surface text-ivory/70 hover:text-ivory border border-white/[0.08] transition-colors">
+              High Delivery (&ge;65% &amp; &gt;₹10 Cr)
+            </button>
+            <button data-preset="above-vwap" class="preset-btn px-3 py-1.5 rounded-sm font-mono text-[11px] bg-surface text-ivory/70 hover:text-ivory border border-white/[0.08] transition-colors">
+              Closed Above VWAP
+            </button>
+            <button data-preset="reit-invit" class="preset-btn px-3 py-1.5 rounded-sm font-mono text-[11px] bg-surface text-ivory/70 hover:text-ivory border border-white/[0.08] transition-colors">
+              REITs &amp; InvITs (RR / IV)
+            </button>
+          </div>
+
+          <!-- Screener Data Table -->
+          <div class="bento-card border border-white/[0.08] bg-surface rounded-sm overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-white/[0.08] bg-canvas flex items-center justify-between font-mono text-[11px] text-ivory/60">
+              <span>Matching Securities: <strong id="screenerMatchCount" class="text-gold-400">0</strong> (showing top 60)</span>
+              <span>Click any row to open in Security Deep-Dive</span>
+            </div>
+            <div class="overflow-x-auto max-h-[500px] overflow-y-auto minimal-scroll">
+              <table class="w-full text-left border-collapse font-mono text-xs">
+                <thead class="sticky top-0 bg-elevated border-b border-white/[0.08] text-[10px] uppercase text-ivory/55">
+                  <tr>
+                    <th class="py-3 px-4">Symbol</th>
+                    <th class="py-3 px-3">Series</th>
+                    <th class="py-3 px-3 text-right">Close (₹)</th>
+                    <th class="py-3 px-3 text-right">Chg %</th>
+                    <th class="py-3 px-3 text-right">VWAP (₹)</th>
+                    <th class="py-3 px-3 text-right">Volume</th>
+                    <th class="py-3 px-3 text-right">Turnover (₹ Cr)</th>
+                    <th class="py-3 px-4 text-right">Deliv %</th>
+                  </tr>
+                </thead>
+                <tbody id="screenerTableBody" class="divide-y divide-white/[0.06]">
+                  <tr><td colspan="8" class="py-10 text-center text-ivory/50">Awaiting NSE Bhavcopy universe...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           7. MINIMALIST FOOTER (NO PRIVATE DEALING DESKS / PRINCIPAL CONCIERGE)
+      ====================================================================== -->
+      <footer class="bg-canvas pt-12 pb-10">
+        <div class="editorial-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="pb-8 border-b border-white/[0.08] flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-2.5 max-w-lg">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-sm border border-gold-400/50 bg-surface flex items-center justify-center">
+                  <svg class="w-4 h-4 text-gold-400" viewBox="0 0 36 36" fill="none">
+                    <polygon points="18,2 30,8 34,20 27,31 9,31 2,20 6,8" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M13 10V26M13 18L22.5 10M16.5 15.2L23.5 26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <span class="font-serif text-lg tracking-[0.2em] font-semibold text-ivory">KASTBHANJAN CAPITAL</span>
+              </div>
+              <p class="text-xs text-ivory/60 leading-relaxed">
+                Minimalist Institutional Equity Research Terminal powered directly by official NSE India EOD Archives (<code class="font-mono text-gold-400">archives.nseindia.com</code>).
+              </p>
+            </div>
+            <p class="font-mono text-xs text-gold-400">
+              Data Source: National Stock Exchange of India Archives
+            </p>
+          </div>
+
+          <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-ivory/45 leading-relaxed">
+            <p class="max-w-4xl">
+              Disclosure: End-of-day security, delivery, 52-week high/low, and index valuation metrics are parsed directly from public NSE India archive CSV reports for analytical intelligence only and do not constitute investment advice.
+            </p>
+            <p class="font-mono shrink-0">© 2026 KASTBHANJAN CAPITAL.</p>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: LOCAL PROXY FETCHER, CSV PARSER, DRAG-AND-DROP & CHARTS
+  ====================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. GLOBAL STATE FOR REAL NSE ARCHIVE DATASETS
+    // -----------------------------------------------------------------------
+    const nseState = {
+      hasLocalProxy: false,
+      sessionDateStr: '',      // e.g., "24-Dec-2026"
+      ddmmyyyy: '',            // e.g., "24122026"
+      bhavcopyRows: [],        // Parsed sec_bhavdata_full rows
+      bhavcopyMap: new Map(),  // SYMBOL -> best row (prefers EQ, then RR/IV)
+      indicesRows: [],         // Parsed ind_close_all rows
+      week52Map: new Map(),    // SYMBOL -> { high, highDate, low, lowDate }
+      activeSymbol: 'CAMS',
+      activePreset: 'turnover',
+      screenerSearch: '',
+      indexSearch: ''
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. THEME & LAYOUT ENGINE (DARK/LIGHT + EDITORIAL/SIDEBAR/BENTO)
+    // -----------------------------------------------------------------------
+    function getThemeColors() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        isDark,
+        grid: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.08)',
+        text: isDark ? 'rgba(248, 249, 250, 0.72)' : 'rgba(17, 17, 20, 0.72)',
+        muted: isDark ? 'rgba(248, 249, 250, 0.42)' : 'rgba(17, 17, 20, 0.45)',
+        gold: isDark ? '#D4AF37' : '#9A7412',
+        bull: isDark ? '#34D399' : '#059669',
+        bear: isDark ? '#FB7185' : '#DC2626'
+      };
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      try { localStorage.setItem('kc_theme', mode); } catch (e) {}
+
+      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+      document.getElementById('themeToggleLabel').textContent = isDark ? 'Light' : 'Dark';
+
+      requestAnimationFrame(() => {
+        drawIndicesBarChart();
+        drawSessionCandleChart();
+      });
+    }
+
+    function applyLayout(layout) {
+      const valid = ['editorial', 'sidebar', 'bento'].includes(layout) ? layout : 'editorial';
+      document.body.dataset.layout = valid;
+      try { localStorage.setItem('kc_layout', valid); } catch (e) {}
+
+      document.querySelectorAll('.layout-pill').forEach(btn => {
+        const isActive = btn.dataset.layoutBtn === valid;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('bg-gold-400', isActive);
+        btn.classList.toggle('text-canvas', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-ivory/60', !isActive);
+      });
+
+      requestAnimationFrame(() => {
+        drawIndicesBarChart();
+        drawSessionCandleChart();
+      });
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+
+    document.querySelectorAll('.layout-pill').forEach(btn => {
+      btn.addEventListener('click', () => applyLayout(btn.dataset.layoutBtn));
+    });
+
+    // -----------------------------------------------------------------------
+    // 3. ROBUST CSV PARSER & LOCAL PROXY DETECTION (/api/nse)
+    // -----------------------------------------------------------------------
+    function formatDDMMYYYY(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${dd}${mm}${yyyy}`;
+    }
+
+    function formatInputDate(dateObj) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function parseNum(val) {
+      if (val === undefined || val === null) return NaN;
+      const cleaned = String(val).replace(/,/g, '').replace(/%/g, '').trim();
+      if (!cleaned || cleaned === '-' || cleaned === 'NA') return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function parseCSVText(csvText) {
+      const lines = csvText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(5, lines.length); i++) {
+        const upper = lines[i].toUpperCase();
+        if (upper.includes('SYMBOL') || upper.includes('INDEX NAME')) {
+          headerIdx = i;
+          break;
+        }
+      }
+
+      const splitRow = (rowStr) => {
+        const cols = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < rowStr.length; i++) {
+          const ch = rowStr[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            cols.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        cols.push(cur.trim());
+        return cols;
+      };
+
+      const headers = splitRow(lines[headerIdx]).map(h => h.replace(/^"|"$/g, '').trim());
+      const rows = [];
+
+      for (let i = headerIdx + 1; i < lines.length; i++) {
+        const vals = splitRow(lines[i]);
+        if (vals.length < 3) continue;
+        const obj = {};
+        for (let j = 0; j < headers.length; j++) {
+          obj[headers[j]] = (vals[j] || '').replace(/^"|"$/g, '').trim();
+        }
+        rows.push(obj);
+      }
+      return rows;
+    }
+
+    // Detects if served via local server.py (/api/health)
+    async function detectLocalProxy() {
+      if (window.location.protocol === 'file:') return false;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1500);
+        const res = await fetch('/api/health', { signal: controller.signal });
+        clearTimeout(timer);
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Clean fetch exclusively through local /api/nse proxy (zero CORS / public-proxy errors)
+    async function fetchNseArchiveCSV(targetUrl) {
+      if (!nseState.hasLocalProxy) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(`/api/nse?url=${encodeURIComponent(targetUrl)}`, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const text = await res.text();
+        if (text && !text.trim().startsWith('<') && (text.includes('SYMBOL') || text.includes('Index Name'))) {
+          return text;
+        }
+      } catch (err) {
+        clearTimeout(timer);
+      }
+      return null;
+    }
+
+    function setSyncStatus(state, message) {
+      const dot = document.getElementById('syncStatusDot');
+      const txt = document.getElementById('syncStatusText');
+      txt.textContent = message;
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+        state === 'ok' ? 'bg-emerald-400' :
+        state === 'warn' ? 'bg-crimson-400' :
+        'bg-gold-400 animate-pulse'
+      );
+    }
+
+    function renderDirectArchiveLinks(ddmmyyyy) {
+      const bhavUrl = `https://archives.nseindia.com/products/content/sec_bhavdata_full_${ddmmyyyy}.csv`;
+      const idxUrl = `https://archives.nseindia.com/content/indices/ind_close_all_${ddmmyyyy}.csv`;
+      const wk52Url = `https://archives.nseindia.com/content/CM_52_wk_High_low_${ddmmyyyy}.csv`;
+
+      document.getElementById('archiveDirectLinks').innerHTML = `
+        <span class="text-ivory/45">Direct NSE CSVs (${ddmmyyyy}):</span>
+        <a href="${bhavUrl}" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:underline">Bhavcopy</a>
+        <span class="text-ivory/30">•</span>
+        <a href="${idxUrl}" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:underline">Indices</a>
+        <span class="text-ivory/30">•</span>
+        <a href="${wk52Url}" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:underline">52W High/Low</a>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. DATA INGESTION & NORMALIZATION (BHAVCOPY, INDICES, 52W)
+    // -----------------------------------------------------------------------
+    function ingestBhavcopyCSV(csvText) {
+      const raw = parseCSVText(csvText);
+      const parsed = [];
+      const map = new Map();
+
+      for (const r of raw) {
+        const symbol = (r['SYMBOL'] || '').trim();
+        const series = (r['SERIES'] || '').trim();
+        if (!symbol) continue;
+
+        const prevClose = parseNum(r['PREV_CLOSE']);
+        const open = parseNum(r['OPEN_PRICE']);
+        const high = parseNum(r['HIGH_PRICE']);
+        const low = parseNum(r['LOW_PRICE']);
+        const last = parseNum(r['LAST_PRICE']);
+        const close = parseNum(r['CLOSE_PRICE']);
+        const avg = parseNum(r['AVG_PRICE']);
+        const volume = parseNum(r['TTL_TRD_QNTY']);
+        const turnoverLacs = parseNum(r['TURNOVER_LACS']);
+        const trades = parseNum(r['NO_OF_TRADES']);
+        const delivQty = parseNum(r['DELIV_QTY']);
+        const delivPer = parseNum(r['DELIV_PER']);
+        const changeAbs = (!isNaN(close) && !isNaN(prevClose)) ? (close - prevClose) : NaN;
+        const changePct = (!isNaN(changeAbs) && prevClose > 0) ? (changeAbs / prevClose) * 100 : NaN;
+
+        const row = {
+          symbol,
+          series,
+          date: r['DATE1'] || '',
+          prevClose,
+          open,
+          high,
+          low,
+          last,
+          close,
+          avg,
+          volume,
+          turnoverCr: !isNaN(turnoverLacs) ? turnoverLacs / 100 : NaN,
+          trades,
+          delivQty,
+          delivPer,
+          changeAbs,
+          changePct
+        };
+
+        parsed.push(row);
+
+        const existing = map.get(symbol);
+        if (!existing || (existing.series !== 'EQ' && (series === 'EQ' || series === 'RR' || series === 'IV'))) {
+          map.set(symbol, row);
+        }
+      }
+
+      if (parsed.length > 0) {
+        nseState.bhavcopyRows = parsed;
+        nseState.bhavcopyMap = map;
+        nseState.sessionDateStr = parsed[0].date || nseState.sessionDateStr;
+      }
+    }
+
+    function ingestIndicesCSV(csvText) {
+      const raw = parseCSVText(csvText);
+      const parsed = [];
+      for (const r of raw) {
+        const name = r['Index Name'] || '';
+        if (!name) continue;
+        parsed.push({
+          name,
+          date: r['Index Date'] || '',
+          open: parseNum(r['Open Index Value']),
+          high: parseNum(r['High Index Value']),
+          low: parseNum(r['Low Index Value']),
+          close: parseNum(r['Closing Index Value']),
+          pointsChange: parseNum(r['Points Change']),
+          changePct: parseNum(r['Change(%)']),
+          pe: parseNum(r['P/E']),
+          pb: parseNum(r['P/B']),
+          divYield: parseNum(r['Div Yield'])
+        });
+      }
+      if (parsed.length > 0) {
+        nseState.indicesRows = parsed;
+      }
+    }
+
+    function ingest52WeekCSV(csvText) {
+      const raw = parseCSVText(csvText);
+      const map = new Map();
+      for (const r of raw) {
+        const symbol = (r['SYMBOL'] || '').trim();
+        if (!symbol) continue;
+        const high = parseNum(r['Adjusted_52_Week_High'] || r['52_Week_High'] || r['High']);
+        const low = parseNum(r['Adjusted_52_Week_Low'] || r['52_Week_Low'] || r['Low']);
+        if (!isNaN(high) && !isNaN(low)) {
+          map.set(symbol, {
+            high,
+            highDate: r['52_Week_High_Date'] || '',
+            low,
+            lowDate: r['52_Week_Low_Date'] || ''
+          });
+        }
+      }
+      nseState.week52Map = map;
+    }
+
+    function getLastWeekday(dateObj) {
+      const d = new Date(dateObj);
+      while (d.getDay() === 0 || d.getDay() === 6) {
+        d.setDate(d.getDate() - 1);
+      }
+      return d;
+    }
+
+    async function syncFromNseArchives(startDateObj) {
+      const btn = document.getElementById('syncNseBtn');
+      const lastWeekday = getLastWeekday(startDateObj);
+
+      if (!nseState.hasLocalProxy) {
+        renderDirectArchiveLinks(formatDDMMYYYY(lastWeekday));
+        setSyncStatus(
+          'warn',
+          'Standalone browser mode (CORS restricted). Run "python server.py" for automatic sync, OR click the Direct NSE CSV links and drag-and-drop / Load CSV.'
+        );
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+
+      let foundBhav = null;
+      let foundDateObj = null;
+      let foundDDMMYYYY = '';
+
+      for (let offset = 0; offset < 10; offset++) {
+        const candidate = new Date(startDateObj);
+        candidate.setDate(candidate.getDate() - offset);
+        const day = candidate.getDay();
+        if (day === 0 || day === 6) continue;
+
+        const ddmmyyyy = formatDDMMYYYY(candidate);
+        setSyncStatus('loading', `Fetching NSE Archives via local proxy for ${ddmmyyyy}...`);
+        renderDirectArchiveLinks(ddmmyyyy);
+
+        const bhavUrl = `https://archives.nseindia.com/products/content/sec_bhavdata_full_${ddmmyyyy}.csv`;
+        const csvText = await fetchNseArchiveCSV(bhavUrl);
+        if (csvText) {
+          foundBhav = csvText;
+          foundDateObj = candidate;
+          foundDDMMYYYY = ddmmyyyy;
+          break;
+        }
+      }
+
+      if (foundBhav) {
+        ingestBhavcopyCSV(foundBhav);
+        // Holiday-dated files repeat the previous session, so trust DATE1 over the filename
+        const sessionDate = new Date(nseState.sessionDateStr.replace(/-/g, ' '));
+        if (!isNaN(sessionDate)) {
+          foundDateObj = sessionDate;
+          foundDDMMYYYY = formatDDMMYYYY(sessionDate);
+        }
+        nseState.ddmmyyyy = foundDDMMYYYY;
+        document.getElementById('nseDateInput').value = formatInputDate(foundDateObj);
+        renderDirectArchiveLinks(foundDDMMYYYY);
+
+        setSyncStatus('loading', `Loaded ${nseState.bhavcopyRows.length.toLocaleString('en-IN')} securities (${nseState.sessionDateStr}). Fetching Indices & 52W High/Low...`);
+
+        const [idxCsv, wk52Csv] = await Promise.all([
+          fetchNseArchiveCSV(`https://archives.nseindia.com/content/indices/ind_close_all_${foundDDMMYYYY}.csv`),
+          fetchNseArchiveCSV(`https://archives.nseindia.com/content/CM_52_wk_High_low_${foundDDMMYYYY}.csv`)
+        ]);
+
+        if (idxCsv) ingestIndicesCSV(idxCsv);
+        if (wk52Csv) ingest52WeekCSV(wk52Csv);
+
+        setSyncStatus(
+          'ok',
+          `Live NSE Archives synced • Session: ${nseState.sessionDateStr} • ${nseState.bhavcopyRows.length.toLocaleString('en-IN')} securities, ${nseState.indicesRows.length} indices`
+        );
+        renderAllViews();
+      } else {
+        renderDirectArchiveLinks(formatDDMMYYYY(lastWeekday));
+        setSyncStatus(
+          'warn',
+          'Could not retrieve NSE CSV for recent dates via local proxy. Check your internet connection or load downloaded NSE CSV files directly.'
+        );
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Fetch NSE Data';
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RENDERING ALL UI VIEWS FROM REAL NSE STATE
+    // -----------------------------------------------------------------------
+    function fmtPrice(v) {
+      return isNaN(v) ? '—' : `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function fmtNum(v, decimals = 2) {
+      return isNaN(v) ? '—' : v.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function renderAllViews() {
+      populateSymbolDatalist();
+      renderMarketBreadth();
+      renderLiveTicker();
+      renderIndicesTable();
+      drawIndicesBarChart();
+      renderSecurityDeepDive(nseState.activeSymbol);
+      renderScreenerTable();
+
+      const badge = document.getElementById('tickerDateBadge');
+      const pulse = document.getElementById('tickerPulseDot');
+      if (nseState.sessionDateStr) {
+        badge.textContent = `NSE EOD • ${nseState.sessionDateStr}`;
+        pulse.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        document.getElementById('sidebarFeedDate').textContent = `Session: ${nseState.sessionDateStr}`;
+      }
+    }
+
+    function populateSymbolDatalist() {
+      const dl = document.getElementById('nseSymbolDatalist');
+      const symbols = Array.from(nseState.bhavcopyMap.keys()).sort();
+      dl.innerHTML = symbols.map(s => `<option value="${s}"></option>`).join('');
+    }
+
+    function renderMarketBreadth() {
+      const eqRows = nseState.bhavcopyRows.filter(r => r.series === 'EQ');
+      let adv = 0, dec = 0, totalTurnCr = 0, delivSum = 0, delivCount = 0;
+
+      for (const r of eqRows) {
+        if (!isNaN(r.changePct)) {
+          if (r.changePct > 0) adv++;
+          else if (r.changePct < 0) dec++;
+        }
+        if (!isNaN(r.turnoverCr)) totalTurnCr += r.turnoverCr;
+        if (!isNaN(r.delivPer)) {
+          delivSum += r.delivPer;
+          delivCount++;
+        }
+      }
+
+      document.getElementById('statTotalStocks').textContent = eqRows.length.toLocaleString('en-IN');
+      document.getElementById('statAdvDec').innerHTML = `<span class="text-emerald-400">${adv}</span> <span class="text-ivory/35">/</span> <span class="text-crimson-400">${dec}</span>`;
+      document.getElementById('statTotalTurnover').textContent = `₹${Math.round(totalTurnCr).toLocaleString('en-IN')} Cr`;
+      document.getElementById('statAvgDeliv').textContent = delivCount ? `${(delivSum / delivCount).toFixed(2)}%` : '—';
+    }
+
+    function renderLiveTicker() {
+      const track = document.getElementById('liveTickerTrack');
+      const items = [];
+
+      const keyIdxNames = ['Nifty 50', 'Nifty Bank', 'Nifty Next 50', 'Nifty Midcap 100', 'Nifty IT'];
+      for (const name of keyIdxNames) {
+        const found = nseState.indicesRows.find(i => i.name.toLowerCase() === name.toLowerCase());
+        if (found) {
+          items.push({ label: found.name.toUpperCase(), price: fmtNum(found.close), pct: found.changePct, sym: null });
+        }
+      }
+
+      const keySyms = ['CAMS', 'RELIANCE', 'HDFCBANK', 'TCS', 'INFY', 'ICICIBANK', 'IGIL', 'SAGILITY', 'BIRET', 'CUBEINVIT'];
+      for (const sym of keySyms) {
+        const found = nseState.bhavcopyMap.get(sym);
+        if (found) {
+          items.push({ label: found.symbol, price: fmtPrice(found.close), pct: found.changePct, sym: found.symbol });
+        }
+      }
+
+      if (!items.length) return;
+
+      const buildHtml = () => items.map(it => {
+        const isUp = it.pct > 0;
+        const isFlat = isNaN(it.pct) || it.pct === 0;
+        const color = isFlat ? 'text-ivory/50' : (isUp ? 'text-emerald-400' : 'text-crimson-400');
+        const arrow = isFlat ? '■' : (isUp ? '▲' : '▼');
+        const pctTxt = isNaN(it.pct) ? '0.00%' : `${Math.abs(it.pct).toFixed(2)}%`;
+        const clickAttr = it.sym
+          ? `onclick="selectAndScrollToSymbol('${it.sym}')" class="cursor-pointer hover:bg-surface inline-flex items-center gap-2.5 px-5 border-r border-white/[0.08]"`
+          : `class="inline-flex items-center gap-2.5 px-5 border-r border-white/[0.08]"`;
+        return `
+          <div ${clickAttr}>
+            <span class="text-ivory font-semibold">${it.label}</span>
+            <span class="text-ivory/75">${it.price}</span>
+            <span class="${color}">${arrow} ${pctTxt}</span>
+          </div>
+        `;
+      }).join('');
+
+      track.innerHTML = buildHtml() + buildHtml();
+    }
+
+    function renderIndicesTable() {
+      const tbody = document.getElementById('indicesTableBody');
+      if (!nseState.indicesRows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-ivory/50">No index rows loaded. Run python server.py or drop ind_close_all CSV here.</td></tr>`;
+        return;
+      }
+
+      const q = nseState.indexSearch.trim().toLowerCase();
+      const filtered = nseState.indicesRows.filter(r => !q || r.name.toLowerCase().includes(q));
+
+      tbody.innerHTML = filtered.slice(0, 60).map(r => {
+        const isUp = r.changePct > 0;
+        const color = r.changePct === 0 || isNaN(r.changePct) ? 'text-ivory/55' : (isUp ? 'text-emerald-400' : 'text-crimson-400');
+        const sign = isUp ? '+' : '';
+        return `
+          <tr class="hover:bg-canvas transition-colors">
+            <td class="py-2.5 px-4 font-sans font-medium text-ivory">${r.name}</td>
+            <td class="py-2.5 px-3 text-right text-ivory font-semibold">${fmtNum(r.close)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${color}">${isNaN(r.changePct) ? '—' : `${sign}${r.changePct.toFixed(2)}%`}</td>
+            <td class="py-2.5 px-3 text-right text-ivory/75">${isNaN(r.pe) ? '—' : r.pe.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-ivory/75">${isNaN(r.pb) ? '—' : r.pb.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-right text-gold-400">${isNaN(r.divYield) ? '—' : `${r.divYield.toFixed(2)}%`}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function drawIndicesBarChart() {
+      const canvas = document.getElementById('indicesChartCanvas');
+      if (!canvas || !nseState.indicesRows.length) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const tc = getThemeColors();
+      const targetNames = ['Nifty 50', 'Nifty Bank', 'Nifty IT', 'Nifty Pharma', 'Nifty Auto', 'Nifty FMCG', 'Nifty Metal', 'Nifty Midcap 100'];
+      const data = targetNames
+        .map(n => nseState.indicesRows.find(r => r.name.toLowerCase() === n.toLowerCase()))
+        .filter(Boolean);
+
+      if (!data.length) return;
+
+      const maxAbs = Math.max(0.5, ...data.map(d => Math.abs(d.changePct || 0))) * 1.15;
+      const labelW = 108;
+      const rightPad = 48;
+      const plotW = Math.max(60, width - labelW - rightPad);
+      const zeroX = labelW + plotW / 2;
+      const rowH = height / data.length;
+
+      ctx.strokeStyle = tc.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(zeroX, 4);
+      ctx.lineTo(zeroX, height - 4);
+      ctx.stroke();
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'middle';
+
+      data.forEach((item, i) => {
+        const y = i * rowH + rowH / 2;
+        const pct = isNaN(item.changePct) ? 0 : item.changePct;
+        const barW = (Math.abs(pct) / maxAbs) * (plotW / 2);
+        const isUp = pct >= 0;
+
+        ctx.fillStyle = tc.text;
+        ctx.textAlign = 'left';
+        ctx.fillText(item.name.replace('Nifty ', ''), 2, y);
+
+        ctx.fillStyle = isUp ? tc.bull : tc.bear;
+        const barX = isUp ? zeroX : zeroX - barW;
+        ctx.fillRect(barX, y - 6, Math.max(2, barW), 12);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(`${isUp ? '+' : ''}${pct.toFixed(2)}%`, width - 2, y);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. SECURITY DEEP-DIVE RENDERER & SESSION OHLC/VWAP CANVAS
+    // -----------------------------------------------------------------------
+    function selectAndScrollToSymbol(sym) {
+      renderSecurityDeepDive(sym);
+      document.getElementById('security-terminal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderSecurityDeepDive(symbolInput) {
+      const sym = (symbolInput || '').trim().toUpperCase();
+      let row = nseState.bhavcopyMap.get(sym);
+
+      if (!row && nseState.bhavcopyRows.length > 0) {
+        row = nseState.bhavcopyMap.get('CAMS') || nseState.bhavcopyRows.find(r => r.series === 'EQ') || nseState.bhavcopyRows[0];
+      }
+      if (!row) return;
+
+      nseState.activeSymbol = row.symbol;
+      document.getElementById('symbolJumpInput').value = row.symbol;
+
+      document.querySelectorAll('.watch-pill').forEach(pill => {
+        const active = pill.dataset.sym === row.symbol;
+        pill.className = active
+          ? 'watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-gold-400 bg-gold-400/15 text-gold-400'
+          : 'watch-pill px-3 py-1 rounded-sm font-mono text-[11px] border border-white/[0.08] bg-surface text-ivory/70 hover:text-ivory';
+      });
+
+      const isUp = row.changePct > 0;
+      const isFlat = isNaN(row.changePct) || row.changePct === 0;
+      const chgColor = isFlat ? 'text-ivory/55' : (isUp ? 'text-emerald-400' : 'text-crimson-400');
+      const sign = isUp ? '+' : '';
+      const chgStr = isNaN(row.changePct) ? '—' : `${sign}${row.changeAbs.toFixed(2)} (${sign}${row.changePct.toFixed(2)}%)`;
+
+      document.getElementById('secSymbolTitle').textContent = row.symbol;
+      document.getElementById('secSeriesBadge').textContent = `NSE: ${row.series}`;
+      document.getElementById('secSessionDate').textContent = row.date ? `Session: ${row.date}` : '';
+      document.getElementById('secClosePrice').textContent = fmtPrice(row.close);
+
+      const chgEl = document.getElementById('secChangeBadge');
+      chgEl.textContent = chgStr;
+      chgEl.className = `text-sm font-semibold ${chgColor}`;
+
+      document.getElementById('secAvgPrice').textContent = fmtPrice(row.avg);
+      document.getElementById('secPrevClose').textContent = fmtPrice(row.prevClose);
+      document.getElementById('secOpen').textContent = fmtPrice(row.open);
+      document.getElementById('secHigh').textContent = fmtPrice(row.high);
+      document.getElementById('secLow').textContent = fmtPrice(row.low);
+      document.getElementById('secLast').textContent = fmtPrice(row.last);
+      document.getElementById('secVolume').textContent = isNaN(row.volume) ? '—' : row.volume.toLocaleString('en-IN');
+      document.getElementById('secTurnover').textContent = isNaN(row.turnoverCr) ? '—' : `₹${row.turnoverCr.toFixed(2)} Cr`;
+      document.getElementById('secTrades').textContent = isNaN(row.trades) ? '—' : row.trades.toLocaleString('en-IN');
+      document.getElementById('secDelivQty').textContent = isNaN(row.delivQty) ? '—' : row.delivQty.toLocaleString('en-IN');
+      document.getElementById('secDelivPer').textContent = isNaN(row.delivPer) ? '—' : `${row.delivPer.toFixed(2)}%`;
+
+      document.getElementById('sidebarSymbol').textContent = row.symbol;
+      document.getElementById('sidebarSeries').textContent = row.series;
+      document.getElementById('sidebarClose').textContent = fmtPrice(row.close);
+      const sbPct = document.getElementById('sidebarPct');
+      sbPct.textContent = isNaN(row.changePct) ? '—' : `${sign}${row.changePct.toFixed(2)}%`;
+      sbPct.className = `text-[11px] font-semibold ${chgColor}`;
+      document.getElementById('sidebarVwap').textContent = fmtPrice(row.avg);
+      document.getElementById('sidebarDeliv').textContent = isNaN(row.delivPer) ? '—' : `${row.delivPer.toFixed(1)}%`;
+
+      const delivPct = isNaN(row.delivPer) ? 0 : Math.min(100, Math.max(0, row.delivPer));
+      const intraQty = (!isNaN(row.volume) && !isNaN(row.delivQty)) ? Math.max(0, row.volume - row.delivQty) : NaN;
+      document.getElementById('delivSplitRatio').textContent = isNaN(row.delivPer) ? 'N/A (T2T / Non-EQ)' : `${delivPct.toFixed(2)}% Delivery`;
+      document.getElementById('delivBarFill').style.width = `${delivPct}%`;
+      document.getElementById('intradayBarFill').style.width = `${100 - delivPct}%`;
+      document.getElementById('delivShareCount').textContent = isNaN(row.delivQty) ? '—' : row.delivQty.toLocaleString('en-IN');
+      document.getElementById('intradayShareCount').textContent = isNaN(intraQty) ? '—' : intraQty.toLocaleString('en-IN');
+
+      const wk52 = nseState.week52Map.get(row.symbol);
+      if (wk52 && wk52.high > wk52.low) {
+        const pctPos = Math.min(100, Math.max(0, ((row.close - wk52.low) / (wk52.high - wk52.low)) * 100));
+        document.getElementById('sec52wLow').textContent = fmtPrice(wk52.low);
+        document.getElementById('sec52wHigh').textContent = fmtPrice(wk52.high);
+        document.getElementById('sec52wCloseRef').textContent = `${fmtPrice(row.close)} (${pctPos.toFixed(1)}%)`;
+        document.getElementById('sec52wPosLabel').textContent = '52-Week Band Position (CM_52_wk_High_low)';
+        document.getElementById('sec52wFill').style.width = `${pctPos}%`;
+        document.getElementById('sec52wPin').style.left = `${pctPos}%`;
+      } else {
+        document.getElementById('sec52wLow').textContent = '—';
+        document.getElementById('sec52wHigh').textContent = '—';
+        document.getElementById('sec52wCloseRef').textContent = fmtPrice(row.close);
+        document.getElementById('sec52wPosLabel').textContent = 'Load CM_52_wk_High_low CSV for 52W Band';
+        document.getElementById('sec52wFill').style.width = '0%';
+        document.getElementById('sec52wPin').style.left = '0%';
+      }
+
+      drawSessionCandleChart();
+    }
+
+    function drawSessionCandleChart() {
+      const canvas = document.getElementById('sessionCandleCanvas');
+      const row = nseState.bhavcopyMap.get(nseState.activeSymbol);
+      if (!canvas || !row || isNaN(row.high) || isNaN(row.low)) return;
+
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const tc = getThemeColors();
+      const vals = [row.open, row.high, row.low, row.close, row.prevClose, row.avg].filter(v => !isNaN(v));
+      const minP = Math.min(...vals);
+      const maxP = Math.max(...vals);
+      const span = maxP - minP || (maxP * 0.01) || 1;
+      const padMin = minP - span * 0.14;
+      const padMax = maxP + span * 0.14;
+
+      const padTop = 18;
+      const padBottom = 18;
+      const plotH = height - padTop - padBottom;
+      const priceToY = (p) => padTop + plotH - ((p - padMin) / (padMax - padMin)) * plotH;
+
+      const centerX = width * 0.34;
+      const isBull = row.close >= row.open;
+      const candleColor = isBull ? tc.bull : tc.bear;
+
+      if (!isNaN(row.prevClose)) {
+        const yPrev = priceToY(row.prevClose);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = tc.muted;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(12, yPrev);
+        ctx.lineTo(width - 12, yPrev);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = tc.muted;
+        ctx.textAlign = 'right';
+        ctx.fillText(`Prev Close ${row.prevClose.toFixed(2)}`, width - 10, yPrev - 6);
+      }
+
+      const yHigh = priceToY(row.high);
+      const yLow = priceToY(row.low);
+      ctx.strokeStyle = candleColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(centerX, yHigh);
+      ctx.lineTo(centerX, yLow);
+      ctx.stroke();
+
+      const yOpen = priceToY(row.open);
+      const yClose = priceToY(row.close);
+      const bodyTop = Math.min(yOpen, yClose);
+      const bodyH = Math.max(4, Math.abs(yClose - yOpen));
+      ctx.fillStyle = candleColor;
+      ctx.fillRect(centerX - 18, bodyTop, 36, bodyH);
+
+      if (!isNaN(row.avg)) {
+        const yVwap = priceToY(row.avg);
+        ctx.strokeStyle = tc.gold;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(centerX - 28, yVwap);
+        ctx.lineTo(centerX + 28, yVwap);
+        ctx.stroke();
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillStyle = tc.gold;
+        ctx.textAlign = 'left';
+        ctx.fillText(`VWAP ₹${row.avg.toFixed(2)}`, centerX + 36, yVwap + 3);
+      }
+
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = tc.text;
+      ctx.textAlign = 'left';
+      ctx.fillText(`H: ${row.high.toFixed(2)}`, 10, Math.max(12, yHigh + 3));
+      ctx.fillText(`L: ${row.low.toFixed(2)}`, 10, Math.min(height - 8, yLow + 3));
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. REAL NSE BHAVCOPY QUANTITATIVE SCREENER
+    // -----------------------------------------------------------------------
+    function renderScreenerTable() {
+      const tbody = document.getElementById('screenerTableBody');
+      if (!nseState.bhavcopyRows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-ivory/50">No Bhavcopy rows loaded yet. Run python server.py or drop sec_bhavdata_full CSV here.</td></tr>`;
+        return;
+      }
+
+      const q = nseState.screenerSearch.trim().toUpperCase();
+      let list = nseState.bhavcopyRows.filter(r => !q || r.symbol.includes(q));
+
+      if (nseState.activePreset === 'reit-invit') {
+        list = list.filter(r => r.series === 'RR' || r.series === 'IV');
+        list.sort((a, b) => (b.turnoverCr || 0) - (a.turnoverCr || 0));
+      } else {
+        list = list.filter(r => r.series === 'EQ');
+        if (nseState.activePreset === 'turnover') {
+          list.sort((a, b) => (b.turnoverCr || 0) - (a.turnoverCr || 0));
+        } else if (nseState.activePreset === 'gainers') {
+          list = list.filter(r => !isNaN(r.changePct) && r.turnoverCr >= 1).sort((a, b) => b.changePct - a.changePct);
+        } else if (nseState.activePreset === 'losers') {
+          list = list.filter(r => !isNaN(r.changePct) && r.turnoverCr >= 1).sort((a, b) => a.changePct - b.changePct);
+        } else if (nseState.activePreset === 'high-delivery') {
+          list = list.filter(r => !isNaN(r.delivPer) && r.delivPer >= 65 && (r.turnoverCr || 0) >= 10)
+            .sort((a, b) => b.delivPer - a.delivPer);
+        } else if (nseState.activePreset === 'above-vwap') {
+          list = list.filter(r => !isNaN(r.close) && !isNaN(r.avg) && r.close > r.avg && (r.turnoverCr || 0) >= 5)
+            .sort((a, b) => (b.turnoverCr || 0) - (a.turnoverCr || 0));
+        }
+      }
+
+      document.getElementById('screenerMatchCount').textContent = list.length.toLocaleString('en-IN');
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-ivory/50">No matching securities found for this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.slice(0, 60).map(r => {
+        const isUp = r.changePct > 0;
+        const color = isNaN(r.changePct) || r.changePct === 0 ? 'text-ivory/55' : (isUp ? 'text-emerald-400' : 'text-crimson-400');
+        const sign = isUp ? '+' : '';
+        const isSelected = r.symbol === nseState.activeSymbol;
+        const rowClass = isSelected ? 'bg-canvas border-l-2 border-l-gold-400' : 'hover:bg-canvas';
+        return `
+          <tr onclick="selectAndScrollToSymbol('${r.symbol}')" class="cursor-pointer transition-colors ${rowClass}">
+            <td class="py-2.5 px-4 font-semibold text-ivory">${r.symbol}</td>
+            <td class="py-2.5 px-3 text-ivory/55">${r.series}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-ivory">${fmtNum(r.close)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${color}">${isNaN(r.changePct) ? '—' : `${sign}${r.changePct.toFixed(2)}%`}</td>
+            <td class="py-2.5 px-3 text-right text-ivory/75">${fmtNum(r.avg)}</td>
+            <td class="py-2.5 px-3 text-right text-ivory/75">${isNaN(r.volume) ? '—' : r.volume.toLocaleString('en-IN')}</td>
+            <td class="py-2.5 px-3 text-right text-gold-400">${isNaN(r.turnoverCr) ? '—' : r.turnoverCr.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-right text-ivory font-medium">${isNaN(r.delivPer) ? '—' : `${r.delivPer.toFixed(1)}%`}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. SHARED CSV FILE INGESTION (FOR BUTTON UPLOAD & DRAG-AND-DROP)
+    // -----------------------------------------------------------------------
+    async function processUploadedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      let loadedTypes = [];
+      for (const file of files) {
+        const text = await file.text();
+        const upper = text.slice(0, 600).toUpperCase();
+        if (upper.includes('TTL_TRD_QNTY') || upper.includes('DELIV_PER')) {
+          ingestBhavcopyCSV(text);
+          loadedTypes.push('Bhavcopy');
+        } else if (upper.includes('INDEX NAME') && upper.includes('CLOSING INDEX VALUE')) {
+          ingestIndicesCSV(text);
+          loadedTypes.push('Indices');
+        } else if (upper.includes('52_WEEK_HIGH')) {
+          ingest52WeekCSV(text);
+          loadedTypes.push('52W High/Low');
+        }
+      }
+
+      if (loadedTypes.length) {
+        setSyncStatus('ok', `Loaded official NSE CSV (${loadedTypes.join(', ')}) • Session: ${nseState.sessionDateStr || 'Uploaded File'}`);
+        renderAllViews();
+      } else {
+        setSyncStatus('warn', 'Unrecognized CSV format. Please drop sec_bhavdata_full, ind_close_all, or CM_52_wk_High_low CSV from archives.nseindia.com.');
+      }
+    }
+
+    document.getElementById('csvFileInput').addEventListener('change', async (e) => {
+      await processUploadedFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    // Global Drag-and-Drop CSV Support
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      document.body.classList.add('drag-active');
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) document.body.classList.remove('drag-active');
+    });
+    window.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      document.body.classList.remove('drag-active');
+      if (e.dataTransfer && e.dataTransfer.files) {
+        await processUploadedFiles(e.dataTransfer.files);
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 9. UI EVENT LISTENERS
+    // -----------------------------------------------------------------------
+    document.getElementById('syncNseBtn').addEventListener('click', () => {
+      const val = document.getElementById('nseDateInput').value;
+      const d = val ? new Date(`${val}T12:00:00`) : new Date();
+      syncFromNseArchives(d);
+    });
+
+    document.getElementById('symbolJumpBtn').addEventListener('click', () => {
+      renderSecurityDeepDive(document.getElementById('symbolJumpInput').value);
+    });
+
+    document.getElementById('symbolJumpInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') renderSecurityDeepDive(e.target.value);
+    });
+
+    document.querySelectorAll('.watch-pill').forEach(pill => {
+      pill.addEventListener('click', () => renderSecurityDeepDive(pill.dataset.sym));
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = 'preset-btn px-3 py-1.5 rounded-sm font-mono text-[11px] bg-surface text-ivory/70 hover:text-ivory border border-white/[0.08] transition-colors';
+        });
+        btn.className = 'preset-btn active px-3 py-1.5 rounded-sm font-mono text-[11px] font-semibold bg-gold-400 text-canvas transition-colors';
+        nseState.activePreset = btn.dataset.preset;
+        renderScreenerTable();
+      });
+    });
+
+    const screenerInput = document.getElementById('screenerSearchInput');
+    const clearScreenerBtn = document.getElementById('clearScreenerBtn');
+    screenerInput.addEventListener('input', (e) => {
+      nseState.screenerSearch = e.target.value;
+      clearScreenerBtn.classList.toggle('hidden', !e.target.value.trim());
+      renderScreenerTable();
+    });
+    clearScreenerBtn.addEventListener('click', () => {
+      screenerInput.value = '';
+      nseState.screenerSearch = '';
+      clearScreenerBtn.classList.add('hidden');
+      renderScreenerTable();
+    });
+
+    document.getElementById('indexSearchInput').addEventListener('input', (e) => {
+      nseState.indexSearch = e.target.value;
+      renderIndicesTable();
+    });
+
+    const mobileMenu = document.getElementById('mobileMenu');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    function initSidebarScrollSpy() {
+      const spyLinks = document.querySelectorAll('.spy-link');
+      const ids = ['nse-indices', 'security-terminal', 'bhavcopy-screener'];
+      if (typeof IntersectionObserver === 'undefined') return;
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            spyLinks.forEach(link => {
+              const active = link.dataset.spy === entry.target.id;
+              link.classList.toggle('border-l-gold-400', active);
+              link.classList.toggle('text-gold-400', active);
+              link.classList.toggle('bg-canvas', active);
+              link.classList.toggle('border-transparent', !active);
+              link.classList.toggle('text-ivory/65', !active);
+            });
+          }
+        });
+      }, { rootMargin: '-25% 0px -65% 0px' });
+      ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    }
+
+    window.addEventListener('resize', () => {
+      drawIndicesBarChart();
+      drawSessionCandleChart();
+    });
+
+    // -----------------------------------------------------------------------
+    // 10. BOOTSTRAP ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.onload = async function () {
+      let savedTheme = 'dark';
+      let savedLayout = 'editorial';
+      try {
+        savedTheme = localStorage.getItem('kc_theme') || 'dark';
+        savedLayout = localStorage.getItem('kc_layout') || 'editorial';
+      } catch (e) {}
+
+      applyTheme(savedTheme);
+      applyLayout(savedLayout);
+      initSidebarScrollSpy();
+
+      const today = new Date();
+      document.getElementById('nseDateInput').value = formatInputDate(today);
+
+      nseState.hasLocalProxy = await detectLocalProxy();
+      const modeLabel = document.getElementById('connectionModeLabel');
+      if (nseState.hasLocalProxy) {
+        modeLabel.textContent = 'Local Proxy Active • archives.nseindia.com';
+      } else {
+        modeLabel.textContent = 'Standalone Mode • Run server.py or Drop CSV';
+      }
+
+      syncFromNseArchives(today);
+    };
+  </script>
+</body>
+</html>
