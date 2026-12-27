@@ -6,7 +6,7 @@ A single-page equity terminal that loads end-of-day (EOD) market data from the o
 
 | File | Purpose |
 |---|---|
-| `kastbhanjan_capital_live_nse_archives_terminal (1).html` | The terminal UI: layout, styling (Tailwind CDN), CSV parsing, rendering, and screener logic. |
+| `kastbhanjan_capital_live_nse_archives_terminal.html` | The terminal UI: layout, styling (Tailwind CDN), CSV parsing, rendering, and screener logic. |
 | `local_nse_archive_proxy_launcher.py` | Zero-dependency Python HTTP server. Serves the HTML and proxies allow-listed NSE CSV files. |
 
 ## How It Works
@@ -31,8 +31,8 @@ flowchart LR
 - **Live ticker:** scrolling strip of indices and top securities.
 - **Indices table:** from the indices file, capped at 60 rows.
 - **Security view:** search an NSE symbol to see its session OHLC and a candle chart with VWAP.
-- **Screener presets:** Turnover, Gainers, Losers, High Delivery, Above VWAP, and REIT/InvIT. Results are capped at 60 rows.
-- **Layouts and theme:** switchable layout and theme. The layout choice is saved in `localStorage`.
+- **Screener presets:** Turnover, Gainers, Losers, High Delivery, Closed Above VWAP, and REIT/InvIT. Results are capped at 60 rows.
+- **Layouts and theme:** Editorial, Sidebar, and Bento layouts, plus a dark and light theme. The layout choice is saved in `localStorage`.
 
 ## Requirements
 
@@ -74,7 +74,7 @@ Other paths are served as static files from the script's folder.
 - The proxy binds to `127.0.0.1` only, so it is not reachable from other machines on your network.
 - The allow-list blocks any other host, scheme, or non-CSV path.
 - If one NSE mirror fails, the proxy retries the alternate mirror.
-- HTML error pages returned with HTTP 200 are rejected.
+- Responses that are HTML instead of CSV are rejected with HTTP 404, even when NSE returns HTTP 200.
 - Successful CSV responses are cached in memory for the life of the process. Restarting the proxy clears the cache.
 - Data is for reference only and is not investment advice. Figures come from NSE EOD files and may be revised.
 
@@ -83,7 +83,7 @@ Other paths are served as static files from the script's folder.
 | Symptom | Fix |
 |---|---|
 | Status says "Standalone browser mode" | The proxy is not running. Start it with `python local_nse_archive_proxy_launcher.py` and reload the page. |
-| "Could not retrieve NSE CSV" | NSE may be unreachable or the files for recent dates are not yet published. Check your connection, or load CSVs manually. |
+| "Could not retrieve NSE CSV for recent dates via local proxy" | NSE may be unreachable or the files for recent dates are not yet published. Check your connection, or load CSVs manually. |
 | `python` is not recognized | Install Python from python.org, or use `py local_nse_archive_proxy_launcher.py` on Windows. |
 | Browser does not open automatically | Open `http://127.0.0.1:8080/` manually. |
 | Port already in use | Change `PORT` in the script. |
