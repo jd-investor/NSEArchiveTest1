@@ -9,15 +9,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 import gzip
 import os
-import threading
 import urllib.error
 import urllib.request
-import webbrowser
 
-HOST = "127.0.0.1"
-PORT = 8080
+HOST = "0.0.0.0"
+PORT = int(os.environ.get("PORT", 10000))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-HTML_FILE = "kastbhanjan_capital_live_nse_archives_terminal (1).html"
+HTML_FILE = "kastbhanjan_capital_live_nse_archives_terminal.html"
 
 ALLOWED_HOSTS = {"archives.nseindia.com", "nsearchives.nseindia.com"}
 HEADERS = {
@@ -134,9 +132,6 @@ def main():
     server = ThreadingHTTPServer((HOST, PORT), NSEProxyHandler)
     print(f"Kastbhanjan Capital NSE Terminal running at {url}")
     print("Press Ctrl+C to stop.")
-
-    # Auto-open browser once the server is listening
-    threading.Timer(0.6, lambda: webbrowser.open(url)).start()
 
     try:
         server.serve_forever()
